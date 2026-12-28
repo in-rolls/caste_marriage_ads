@@ -97,3 +97,39 @@ test_that("destination shares preserve the respondent and income denominators", 
     left_join(pooled, by = c("responder_caste", "groom_caste"))
   expect_equal(summed$income_sum, summed$letters)
 })
+
+test_that("real ads agree with the combined sheet and retain eleven-inch heights", {
+  ads <- readRDS(paths$ads_derived)
+  combined <- read_excel(paths$ads, sheet = "all", na = "na")
+  expect_equal(nrow(ads), nrow(combined))
+  expect_equal(as.vector(table(ads$groom_caste)), c(1368, 641, 772))
+  expect_equal(sum(!is.na(ads$income)), 1264)
+  expect_equal(max(ads$income, na.rm = TRUE), 50000)
+  expect_equal(max(ads$age, na.rm = TRUE), max(combined$Age, na.rm = TRUE))
+  expect_equal(max(ads$height_raw), max(combined$Height))
+  expect_equal(sum(ads$height_in == 71, na.rm = TRUE), 45)
+  expect_equal(sum(ads$height_in == 59, na.rm = TRUE), 1)
+  expect_equal(sum(is.na(ads$height_in)), 1266)
+})
+
+test_that("comparison flags respect the digits printed in the source tables", {
+  cells <- read.csv("output/comparison_published.csv")
+  check <- function(label, field, digits) {
+    rows <- filter(cells, table == label, quantity == field)
+    expect_gt(nrow(rows), 0)
+    expect_equal(rows$match, round(rows$reproduced, digits) == rows$published)
+  }
+  check("Table 2", "height_sd", 2)
+  check("Table 2", "income_mean", 0)
+  check("Table 3", "height_mean", 1)
+  check("Table 3", "siblings_mean", 2)
+  check("Table 6 unrestricted", "HI", 2)
+})
+
+test_that("elasticity intervals disclose resamples with undefined log shares", {
+  slopes <- read.csv("output/headline_income_elasticities.csv")
+  expect_equal(slopes$bootstrap_draws, rep(2000, 9))
+  expect_true(all(slopes$defined_draws > 0 & slopes$defined_draws <= slopes$bootstrap_draws))
+  sparse <- filter(slopes, responder_caste == "LC", groom_caste == "HC")
+  expect_lt(sparse$defined_draws, sparse$bootstrap_draws)
+})

@@ -53,29 +53,30 @@ saveRDS(letters, paths$letters)
 write.csv(letters, paths$letters_csv, row.names = FALSE)
 write_table(maletype_check, "check_maletype")
 
-# Real advertisements. Age and height in the Brahmin sheet contain many
-# non-integer values (e.g. 31.6214, 5.9050) that cannot be transcriptions of a
-# printed ad; flag them rather than drop them so Table 2 can be built both ways.
-sheets <- c(HC = "Brahmin-ABP MAY JUNE 2007 ", MC = "Kayastha-ABP MAY JUNE 2007 ", LC = "Lower-ABP MAY JUNE 2007 ")
-ads <- bind_rows(lapply(names(sheets), function(caste) {
-  read_excel(paths$ads, sheet = sheets[[caste]], .name_repair = "unique_quiet") |>
-    transmute(
-      groom_caste = caste,
-      sheet_row = row_number() + 1L,
-      income = suppressWarnings(as.numeric(`Income (Rs.)`)),
-      education = trimws(as.character(Education)),
-      job = trimws(as.character(Job)),
-      age = suppressWarnings(as.numeric(Age)),
-      height_raw = suppressWarnings(as.numeric(Height)),
-      communication = trimws(as.character(Communication)),
-      caste_no_bar = trimws(as.character(`Caste no bar`)),
-      looks_mentioned = trimws(as.character(Looks))
-    )
-})) |>
+# The combined sheet omits two blanks and an age-only footer. It also
+# records 36 instead of 367 and 5.7 instead of 7.5 twice (see README).
+ads <- read_excel(paths$ads, sheet = "all", na = "na")
+stopifnot(all(ads$Caste %in% c("b", "m", "L")))
+ads <- ads |>
+  transmute(
+    groom_caste = c(b = "HC", m = "MC", L = "LC")[Caste],
+    sheet_row = row_number() + 1L,
+    income = `Income (Rs.)`,
+    education = trimws(Education),
+    job = trimws(Job),
+    age = as.numeric(Age),
+    height_raw = Height,
+    communication = trimws(Communication),
+    caste_no_bar = trimws(`Caste no bar`),
+    looks_mentioned = trimws(Looks)
+  ) |>
   mutate(
     age_noninteger = !is.na(age) & abs(age - round(age)) > 1e-6,
-    height_noninteger = !is.na(height_raw) & abs(height_raw * 10 - round(height_raw * 10)) > 1e-6,
-    height_in = ifelse(height_noninteger, NA_real_, height_to_inches(height_raw)),
+    # Eleven inches needs two digits. A numeric .1 remains ambiguous.
+    hundredths = (height_raw - floor(height_raw)) * 100,
+    height_unparsed = !is.na(hundredths) & abs(hundredths - round(hundredths, -1)) > 1e-6 &
+      abs(hundredths - 11) > 1e-6,
+    height_in = ifelse(height_unparsed, NA_real_, height_to_inches(height_raw)),
     govt_job = !is.na(job) & grepl("^gov", job, ignore.case = TRUE),
     po_box = !is.na(communication) & grepl("box", communication, ignore.case = TRUE),
     caste_no_bar_flag = !is.na(caste_no_bar) & grepl("^(o\\.k|ok|yes)", caste_no_bar, ignore.case = TRUE),
@@ -88,7 +89,7 @@ ads_flags <- ads |>
   summarise(
     rows = n(), income_n = sum(!is.na(income)), age_n = sum(!is.na(age)),
     age_noninteger = sum(age_noninteger), height_n = sum(!is.na(height_raw)),
-    height_noninteger = sum(height_noninteger)
+    height_unparsed = sum(height_unparsed)
   )
 print(ads_flags)
 write_table(ads_flags, "check_ads_sheets")

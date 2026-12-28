@@ -39,10 +39,10 @@ distinguishes that calculation from an individual monetary trade-off.
 | Own-caste concentration (§4.1). | Each respondent caste sends the largest aggregate share to own-caste ads. Brahmin and Namasudra letter distributions have similar descriptive sorting indices (sorting index 0.38 and 0.38 on a 0-to-1 scale); Kayasthas less (0.13). |
 | Direction of cross-caste contact. | Upward letters occur but decline with groom income in these comparisons. Per ad, Kayastha families send 14.1% of their letters to their own groom and 8.9% to the Brahmin; Namasudra families 19.6% to their own, 10.0% to the Kayastha, 3.8% to the Brahmin. At Rs 35,000 Kayastha families send more letters to the Namasudra groom (15.5%) than to the Brahmin (7.2%). This pattern alone does not distinguish horizontal preferences from anticipated rejection or differential consideration. |
 | Income and contact rates (abstract). | Downward letters rise with income: Brahmin families' share to the Namasudra groom goes from 1.0% to 10.7%, an elasticity of 1.43. Upward letters *fall* with income: Namasudra families' share to the Brahmin groom drops from 7.7% to 1.1% (elasticity -1.21). A rich higher-caste groom draws fewer lower-caste letters than a poor one. |
-| A Namasudra groom at Rs 35,000 needs about Rs 35,900 more to be treated like a Brahmin groom; "almost double his income" (Table 6, §4.3). | That figure divides a 12.3-point share gap by a slope from three income points and extrapolates to Rs 70,900, above every one of the 1,261 real ads the authors collected (maximum Rs 50,000). Its 95% bootstrap interval is Rs 17,300 to 67,900. A logit gives Rs 12,500; the medium-to-high slope gives Rs 45,400. The paper reports no uncertainty. |
+| A Namasudra groom at Rs 35,000 needs about Rs 35,900 more to be treated like a Brahmin groom; "almost double his income" (Table 6, §4.3). | That figure divides a 12.3-point share gap by the slope between Rs 7,000 and Rs 35,000 and extrapolates to Rs 70,900, above the maximum of Rs 50,000 among the 1,264 recorded incomes in the workbook. The 95% bootstrap interval for the additional income is Rs 17,300 to 67,900. A logit gives Rs 12,500; the medium-to-high slope gives Rs 45,400. The paper reports no uncertainty. |
 | Compensation comparisons by caste and income (§4.3). | Bootstrap intervals on both contrasts include zero; this does not establish that the differences are small ([table](output/audit_table6_contrasts.csv)). |
 | Contact decisions and preference interpretation. | A letter mixes desirability with consideration and expected acceptance. Higher income can attract contact without changing caste preferences. Reply, belief, or consideration data, or additional identifying restrictions, would be needed to separate the channels. |
-| 1,123 letters are unique responses; 47 non-unique letters from 22 responders were dropped (§4, fn 12). | The file drops 243 letters under a flag named `repeat`. They cluster in the second edition and go disproportionately to lower-caste, high-income grooms. Keeping them roughly halves Table 6 ([table](output/audit_table6_with_repeat_letters.csv)). |
+| 1,123 letters are unique responses; 47 non-unique letters from 22 responders were dropped (§4, fn 12). | The file drops 243 letters under a flag named `repeat`. They cluster in the second edition and go disproportionately to lower-caste, high-income grooms. Keeping them reduces the high-income Brahmin-to-Namasudra estimate from Rs 35,900 to Rs 19,800 ([table](output/audit_table6_with_repeat_letters.csv)). |
 | Respondent attributes and compensation (§4.4). | Rebuilt per the stated recipe: the first principal component carries 16% of the variance and quartile-level figures range from −35,000 to +357,000 rupees. At a median split the direction holds for Brahmin families and reverses for Kayastha families. |
 
 The [replication paper](ms/paper.pdf) assesses the claims in the abstract and introduction
@@ -115,8 +115,13 @@ preference interpretation additionally requires restrictions on consideration, a
 and the contact decision. Banerjee et al.'s shortlisting and ranking data supply additional
 information for a preference model; their estimates still depend on that model.
 
-What the counts support: how many families of each caste found each ad worth a letter, and how that number
-moves with the groom's advertised income. Those are the per-ad shares and the elasticities above.
+The counts show how many retained letters each ad received from each caste. The file lacks
+family identifiers, so we cannot count distinct families. The elasticities above summarize how
+the share of letters varies with advertised income across the three income levels.
+The [bootstrap intervals](output/headline_income_elasticities.csv) use draws with positive
+shares at all three incomes because the logarithm of zero is undefined. For Namasudra
+letters to the Brahmin groom, 1,902 of
+2,000 draws meet this condition.
 
 ## What the design identifies
 
@@ -136,13 +141,21 @@ indulge. The two studies observe different stages and different samples. They ca
 
 | Check | Result |
 |---|---|
-| Tables 3, 4, 5 (three columns, N, R²) | 155 of 155 cells match to printed precision |
+| Tables 3, 4, 5 (three columns, N, R²) | 151 of 155 cells match to printed precision |
 | Footnote F-tests (fn 15, 16, 19, 20) | 20 of 21 match. Footnote 16 says MCG-LI = LCG-LI is rejected at 1%; p = 0.78. The body text has it right. |
 | Table 6 | All 15 entries reproduce using the authors' worksheet rules: rounded coefficients and two significance-based zeroing choices in the Kayastha panel. The unrestricted formula is reported separately. |
 | Table 5 column (3) | Parentheses hold p-values, not standard errors as the note says. |
-| Table 2 (real ads) | Does not reproduce from the supplied Excel file: counts differ by 1–6 per caste and the Brahmin sheet holds 412 non-integer ages and 1,267 non-integer heights that look filled in. |
+| Table 2 (real ads) | The workbook’s `all` sheet has 2,781 ads versus 2,777 in the paper. The four extra ads are in the Kayastha group, which has 378 recorded incomes versus 375. The paper reports 1,261 incomes overall. |
 | Letter-level inference | Clustered and exact multinomial standard errors are within 12% of the paper's; the reported rejection decisions are unchanged. |
 | Two editions | Tests do not reject equal letter distributions across editions (p = 0.86, 0.13, 0.21 by writer caste); this is not proof of homogeneity or equal exposure. |
+
+The combined sheet omits two blank rows and a row containing only an age of 4 in the
+separate sheets. Where the sheets disagree, it gives age 36 instead of 367 and two heights
+of 5.7 instead of 7.5. We use the combined sheet throughout Table 2. We read 5.11 as
+5 feet 11 inches and 5.1 as 5 feet 1 inch, since a numeric field cannot distinguish
+5.1 from 5.10. We omit 1,266 Brahmin heights that do not fit this notation.
+The [cell comparison](output/comparison_published.csv) shows four Table 3 means that
+differ at printed precision, two for height and two for sibling counts.
 
 ![Table 6 with bootstrap intervals and alternative slopes](figs/compensation_uncertainty.png)
 

@@ -118,6 +118,7 @@ boot <- bind_rows(lapply(seq_len(2000), function(b) {
 boot_ci <- boot |>
   group_by(responder_caste, groom_caste) |>
   summarise(
+    bootstrap_draws = n(), defined_draws = sum(is.finite(elasticity_loglog)),
     elasticity_lower = quantile(elasticity_loglog, 0.025, na.rm = TRUE),
     elasticity_upper = quantile(elasticity_loglog, 0.975, na.rm = TRUE),
     .groups = "drop"
@@ -132,7 +133,8 @@ elasticity_table <- point |>
   arrange(match(responder_caste, c("HC", "MC", "LC")), match(groom_caste, c("HC", "MC", "LC"))) |>
   select(
     responder_caste, groom_caste, relation, share_7k, share_15k, share_35k,
-    elasticity_loglog, elasticity_lower, elasticity_upper, arc_7k_to_15k, arc_15k_to_35k
+    elasticity_loglog, elasticity_lower, elasticity_upper, arc_7k_to_15k, arc_15k_to_35k,
+    bootstrap_draws, defined_draws
   )
 write_table(elasticity_table, "headline_income_elasticities")
 

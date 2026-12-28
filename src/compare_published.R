@@ -61,7 +61,7 @@ write_table(fn, "comparison_footnote_tests")
 t6 <- long_compare(published_table6, read_out("table6_worksheet"), "pair", "Table 6", 0.005)
 t6_formula <- long_compare(
   published_table6, read_out("table6_compensation"),
-  "pair", "Table 6 unrestricted", 0.05
+  "pair", "Table 6 unrestricted", 0.005
 )
 worksheet_check <- long_compare(
   read_out("table6_worksheet_source"), read_out("table6_worksheet"),
@@ -70,16 +70,26 @@ worksheet_check <- long_compare(
 write_table(worksheet_check, "comparison_table6_worksheet")
 stopifnot(nrow(worksheet_check) == 15L, all(worksheet_check$match))
 
-# Height means differ by up to 0.09 in because the paper reads 4.11 as 4 ft 1 in.
+# Compare at each column's printed precision. Counts must match exactly.
 t3 <- long_compare(
   published_table3, read_out("table3_responders") |> select(all_of(names(published_table3))),
-  "responder_caste", "Table 3", 0.1
-)
+  "responder_caste", "Table 3", 0
+) |>
+  mutate(match = case_when(
+    quantity %in% c("height_mean", "age_mean") ~ round(reproduced, 1) == published,
+    quantity %in% c("siblings_mean", "unmarried_sisters_mean") ~ round(reproduced, 2) == published,
+    TRUE ~ match
+  ))
 
 t2 <- long_compare(
   published_table2, read_out("table2_ads") |> select(all_of(names(published_table2))),
-  "groom_caste", "Table 2", 0.6
-)
+  "groom_caste", "Table 2", 0
+) |>
+  mutate(match = case_when(
+    quantity %in% c("height_mean", "height_sd") ~ round(reproduced, 2) == published,
+    quantity %in% c("income_mean", "income_sd", "age_mean") ~ round(reproduced) == published,
+    TRUE ~ match
+  ))
 
 comparison <- bind_rows(
   t4 |> rename(row = groom),

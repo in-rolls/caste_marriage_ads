@@ -8,8 +8,8 @@ ads <- readRDS(paths$ads_derived)
 sample <- analysis_sample(letters)
 stacked <- stack_letters(sample)
 
-# Table 2: real advertisements, by groom caste. Built twice: as the file stands,
-# and excluding the non-integer (filled) ages and heights in the Brahmin sheet.
+# Table 2: real advertisements, by groom caste. Both versions omit
+# undecodable heights. The second also omits fractional ages.
 summarise_ads <- function(a) {
   a |>
     group_by(groom_caste) |>
