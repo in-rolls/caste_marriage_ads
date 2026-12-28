@@ -118,6 +118,10 @@ information for a preference model; their estimates still depend on that model.
 The counts show how many retained letters each ad received from each caste. The file lacks
 family identifiers, so we cannot count distinct families. The elasticities above summarize how
 the share of letters varies with advertised income across the three income levels.
+The [bootstrap intervals](output/headline_income_elasticities.csv) use draws with positive
+shares at all three incomes because the logarithm of zero is undefined. For Namasudra
+letters to the Brahmin groom, 1,902 of
+2,000 draws meet this condition.
 
 ## What the design identifies
 

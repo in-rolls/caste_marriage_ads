@@ -125,3 +125,11 @@ test_that("comparison flags respect the digits printed in the source tables", {
   check("Table 3", "siblings_mean", 2)
   check("Table 6 unrestricted", "HI", 2)
 })
+
+test_that("elasticity intervals disclose resamples with undefined log shares", {
+  slopes <- read.csv("output/headline_income_elasticities.csv")
+  expect_equal(slopes$bootstrap_draws, rep(2000, 9))
+  expect_true(all(slopes$defined_draws > 0 & slopes$defined_draws <= slopes$bootstrap_draws))
+  sparse <- filter(slopes, responder_caste == "LC", groom_caste == "HC")
+  expect_lt(sparse$defined_draws, sparse$bootstrap_draws)
+})
